@@ -1,0 +1,12 @@
+# Source data (~99 MB) is downloaded separately - see README "Dataset"
+*.csv
+
+# Local-only copies of intermediate / original report files
+backup/
+build/input/
+
+# Python caches
+__pycache__/
+
+# macOS
+.DS_Store

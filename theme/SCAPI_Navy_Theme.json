@@ -1,0 +1,45 @@
+{
+  "name": "SCAPI Navy",
+  "dataColors": ["#2563B8", "#D07A2C", "#2A9D8F", "#7B61C9", "#C8553D", "#142D4E", "#6B8FC9", "#E3A15A"],
+  "foreground": "#1E2B3A",
+  "foregroundNeutralSecondary": "#5A6B7F",
+  "foregroundNeutralTertiary": "#8A97A8",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F1F4F8",
+  "backgroundNeutral": "#DCE3EC",
+  "tableAccent": "#142D4E",
+  "good": "#2A9D8F",
+  "neutral": "#D07A2C",
+  "bad": "#C8553D",
+  "maximum": "#142D4E",
+  "center": "#6B8FC9",
+  "minimum": "#DCE8F7",
+  "textClasses": {
+    "callout": { "fontSize": 30, "fontFace": "Segoe UI Bold", "color": "#142D4E" },
+    "title": { "fontSize": 15, "fontFace": "Segoe UI Bold", "color": "#142D4E" },
+    "header": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#1E2B3A" },
+    "label": { "fontSize": 12, "fontFace": "Segoe UI", "color": "#5A6B7F" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [{ "show": true, "fontColor": { "solid": { "color": "#142D4E" } }, "fontSize": 15, "bold": true, "alignment": "left" }],
+        "subTitle": [{ "fontColor": { "solid": { "color": "#5A6B7F" } }, "fontSize": 11 }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#DCE3EC" } }, "radius": 12, "width": 1 }],
+        "dropShadow": [{ "show": true, "color": { "solid": { "color": "#0B1F3A" } }, "preset": "Custom", "shadowSpread": 0, "shadowBlur": 14, "angle": 90, "shadowDistance": 3, "transparency": 91 }],
+        "padding": [{ "top": 14, "bottom": 12, "left": 18, "right": 18 }],
+        "categoryAxis": [{ "labelColor": { "solid": { "color": "#5A6B7F" } }, "fontSize": 12, "showAxisTitle": false }],
+        "valueAxis": [{ "labelColor": { "solid": { "color": "#5A6B7F" } }, "fontSize": 11, "showAxisTitle": false, "gridlineColor": { "solid": { "color": "#E6EBF1" } }, "gridlineStyle": "solid" }],
+        "labels": [{ "color": { "solid": { "color": "#1E2B3A" } }, "fontSize": 12 }],
+        "legend": [{ "labelColor": { "solid": { "color": "#1E2B3A" } }, "fontSize": 12, "showTitle": false }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F1F4F8" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#F1F4F8" } } }]
+      }
+    }
+  }
+}

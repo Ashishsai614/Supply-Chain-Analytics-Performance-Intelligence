@@ -1,0 +1,23 @@
+EVALUATE ROW("Total Records",[Total Records],"Unique Orders",[Unique Orders],"Unique Customers",[Unique Customers],"Total Sales",[Total Sales],"Delivery Risk %",[Delivery Risk %],"Order-level Risk %",[Order-level Delivery Risk %],"Avg Shipping Delay",[Average Shipping Delay],"Repeat Customers",[Repeat Customers],"One-Time Customers",[One-Time Customers],"Repeat % (inline)",DIVIDE([Repeat Customers],[Unique Customers]),"Avg Profit/Record",[Average Profit per Record],"Avg Discount Rate",[Average Discount Rate],"Risk Records",SUM('DataCoSupplyChainDataset_cleaned'[Late_delivery_risk]))
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Shipping Mode]),"Records",[Total Records],"Risk %",[Delivery Risk %],"Risk Records",CALCULATE(SUM('DataCoSupplyChainDataset_cleaned'[Late_delivery_risk])),"Sales",[Total Sales],"Sales/Record",DIVIDE([Total Sales],[Total Records])) ORDER BY [Risk %] DESC
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Customer Segment]),"Records",[Total Records],"Sales",[Total Sales],"Sales/Record",DIVIDE([Total Sales],[Total Records]),"Customers",[Unique Customers]) ORDER BY [Sales] DESC
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Market]),"Records",[Total Records],"Sales",[Total Sales],"Risk %",[Delivery Risk %]) ORDER BY [Sales] DESC
+---
+EVALUATE TOPN(8,ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Order Region]),"Records",[Total Records],"Risk %",[Delivery Risk %],"Risk Records",CALCULATE(SUM('DataCoSupplyChainDataset_cleaned'[Late_delivery_risk]))),[Risk %],DESC) ORDER BY [Risk %] DESC
+---
+EVALUATE TOPN(5,ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Order Region]),"Records",[Total Records],"Risk %",[Delivery Risk %],"Risk Records",CALCULATE(SUM('DataCoSupplyChainDataset_cleaned'[Late_delivery_risk]))),[Risk Records],DESC) ORDER BY [Risk Records] DESC
+---
+EVALUATE SUMMARIZECOLUMNS('DataCoSupplyChainDataset_cleaned'[Order_Year],'DataCoSupplyChainDataset_cleaned'[Order_Month],"Records",[Total Records],"Risk %",[Delivery Risk %],"Orders",[Unique Orders]) ORDER BY 'DataCoSupplyChainDataset_cleaned'[Order_Year],'DataCoSupplyChainDataset_cleaned'[Order_Month]
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate]),"Records",[Total Records],"Avg Profit",[Average Profit per Record]) ORDER BY 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate]
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Customer Type]),"Customers",[Unique Customers],"Records",[Total Records],"Sales",[Total Sales],"Orders",[Unique Orders])
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Delivery Status]),"Records",[Total Records],"Risk %",[Delivery Risk %]) ORDER BY [Records] DESC
+---
+EVALUATE ADDCOLUMNS(VALUES('DataCoSupplyChainDataset_cleaned'[Order Status]),"Records",[Total Records],"Risk %",[Delivery Risk %]) ORDER BY [Records] DESC
+---
+EVALUATE ROW("MinDate",MIN('DataCoSupplyChainDataset_cleaned'[order date (DateOrders)]),"MaxDate",MAX('DataCoSupplyChainDataset_cleaned'[order date (DateOrders)]),"DistinctRegions",DISTINCTCOUNT('DataCoSupplyChainDataset_cleaned'[Order Region]),"DistinctMarkets",DISTINCTCOUNT('DataCoSupplyChainDataset_cleaned'[Market]),"DistinctDiscountRates",DISTINCTCOUNT('DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate]))
