@@ -88,3 +88,21 @@ There are 18 distinct discount rates, each with roughly 10,028 records. The full
 | Cross-filter: click First Class bar | KPIs became 27,814 records / 95.32% risk; trend, donut, region and sales visuals re-computed (filter, not highlight) |
 | Selections cleared before saving | Saved file opens unfiltered on Executive Overview |
 | Re-open saved file | All 15 measures, formats and the dynamic format string present; all 11 metrics re-validated |
+
+## v2 premium redesign: re-validation (11 Dec 2026)
+
+The same DAX checks were run against the saved v2 report, with the model live in Power BI Desktop.
+
+| Check | Result |
+|---|---|
+| 11 headline metrics | Identical to the table above: 180,519 · 65,752 · 20,652 · 0.548291 · 0.548242 · 0.565807 days · 11,768 · 8,884 · 0.569824 · $22,022,391.88 · $19,095,790.16 |
+| Model measures | 58 (15 business + 43 hidden design helpers). All in Ready state; each evaluates without error. |
+| Relationships / calculated column / Power Query | Unchanged (2 auto date/time relationships) |
+| Pill selection: Executive Overview → First Class | Callouts 27,814 records · 10,079 orders · 7,594 customers · $5.67M · 95.32% · 1.00 days; charts and insight subtitles follow |
+| Shipping Mode sync | First Class chosen on Executive Overview appears selected on Delivery Performance. *Clear filters* there also clears the Executive pills. |
+| Customer Insights → Consumer | 10,695 customers · 6,119 repeat · 4,576 one-time · 57.21%, matching the segment table above |
+| Report-page tooltip (First Class bar) | 27,814 · 95.32% · 26,513 · 1.00 days · $5.67M · $204.01 · +40.5 pts vs all records · 15.4% of sales |
+| Key findings sheet | Opens and closes through its bookmarks; no filter is changed |
+| Executive Overview isolation (v1 check above) | Superseded by design: Shipping Mode is now synced to the Executive Overview, and *Clear* restores the full-dataset view |
+| Saved file | Opens unfiltered on Executive Overview |
+| PDF export | 4 pages (the tooltip page is excluded), all at full scale; sparklines and rings show complete values |

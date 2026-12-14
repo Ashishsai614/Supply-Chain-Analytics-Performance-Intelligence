@@ -1,0 +1,242 @@
+[
+ {
+  "name": "SVG Spark Total Records",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Total Records]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Total Records] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Unique Orders",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Unique Orders]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Unique Orders] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Unique Customers",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Unique Customers]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Unique Customers] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Total Sales",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Total Sales]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Total Sales] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Delivery Risk",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Delivery Risk %]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%23C8553D\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Delivery Risk %] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Average Shipping Delay",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Average Shipping Delay]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%23C8553D\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Average Shipping Delay] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Average Profit",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Average Profit per Record]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Average Profit per Record] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Average Discount",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Average Discount Rate]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Average Discount Rate] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark Repeat Customers",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [Repeat Customers]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [Repeat Customers] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Spark One-Time Customers",
+  "expression": "VAR pts =\n    ADDCOLUMNS (\n        SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ),\n        \"@k\", 'DataCoSupplyChainDataset_cleaned'[Order_Year] * 12 + 'DataCoSupplyChainDataset_cleaned'[Order_Month],\n        \"@v\", [One-Time Customers]\n    )\nVAR n = COUNTROWS ( FILTER ( pts, NOT ISBLANK ( [@v] ) ) )\nVAR kmin = MINX ( pts, [@k] )\nVAR kmax = MAXX ( pts, [@k] )\nVAR vmin = MINX ( pts, [@v] )\nVAR vmax = MAXX ( pts, [@v] )\nVAR W = 240\nVAR H = 72\nVAR P = 7\nVAR xy =\n    ADDCOLUMNS (\n        pts,\n        \"@x\", P + DIVIDE ( [@k] - kmin, kmax - kmin ) * ( W - 2 * P ),\n        \"@y\", H - P - DIVIDE ( [@v] - vmin, vmax - vmin, 0.5 ) * ( H - 2 * P )\n    )\nVAR pline = CONCATENATEX ( xy, FORMAT ( [@x], \"0.0\" ) & \",\" & FORMAT ( [@y], \"0.0\" ), \" L\", [@k], ASC )\nVAR lastY = FORMAT ( MAXX ( FILTER ( xy, [@k] = kmax ), [@y] ), \"0.0\" )\nVAR x0 = FORMAT ( P, \"0.0\" )\nVAR x1 = FORMAT ( W - P, \"0.0\" )\nVAR col = \"%23D07A2C\"\nRETURN\n    IF (\n        n >= 2,\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & W & \" \" & H & \"' width='\" & W & \"' height='\" & H & \"'>\"\n            & \"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='\" & col & \"' stop-opacity='0.24'/><stop offset='1' stop-color='\" & col & \"' stop-opacity='0'/></linearGradient></defs>\"\n            // area and line are static: any captured frame (PDF/PowerPoint export, screenshot) shows the whole trend\n            & \"<path d='M\" & x0 & \",\" & H & \" L\" & pline & \" L\" & x1 & \",\" & H & \" Z' fill='url(%23g)'/>\"\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/>\"\n            // one-off scan: a soft glow segment travels along the finished line; it is off the path before and after\n            & \"<path d='M\" & pline & \"' fill='none' stroke='\" & col & \"' stroke-opacity='0.30' stroke-width='8' stroke-linejoin='round' stroke-linecap='round' pathLength='1' stroke-dasharray='0.14 1.2' stroke-dashoffset='0.2'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0.2' to='-1.06' begin='0.35s' dur='1.4s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/></path>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='\" & col & \"' stroke='white' stroke-width='2'/>\"\n            & \"<circle cx='\" & x1 & \"' cy='\" & lastY & \"' r='4' fill='none' stroke='\" & col & \"' stroke-width='2' opacity='0'>\"\n            & \"<animate attributeName='r' values='4;13' begin='1.75s' dur='1.5s' repeatCount='2'/>\"\n            & \"<animate attributeName='opacity' values='0.6;0' begin='1.75s' dur='1.5s' repeatCount='2'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated monthly sparkline of [One-Time Customers] for KPI cards (respects all filters)."
+ },
+ {
+  "name": "SVG Ring Delivery Risk",
+  "expression": "VAR v = [Delivery Risk %]\nVAR pct = MAX ( 0, MIN ( 1, v ) )\nVAR circ = 2 * PI () * 27\nVAR dash = FORMAT ( circ * pct, \"0.00\" )\nVAR cs = FORMAT ( circ, \"0.00\" )\nVAR sheenEnd = FORMAT ( 5 - circ * pct, \"0.00\" )\nVAR col = \"%23C8553D\"\nRETURN\n    IF (\n        NOT ISBLANK ( v ),\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76' width='76' height='76'>\"\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='%23E8EDF4' stroke-width='10'/>\"\n            // the value arc is static, so any captured frame shows the true value\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='\" & col & \"' stroke-width='10' stroke-linecap='round' transform='rotate(-90 38 38)' stroke-dasharray='\" & dash & \" \" & cs & \"'/>\"\n            // one-off sheen runs along the arc from start to value; invisible before and after\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' transform='rotate(-90 38 38)' stroke-dasharray='5 \" & cs & \"' stroke-dashoffset='0' opacity='0'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0' to='\" & sheenEnd & \"' begin='0.35s' dur='1.2s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/>\"\n            & \"<animate attributeName='opacity' values='0;0.55;0.55;0' keyTimes='0;0.2;0.8;1' begin='0.35s' dur='1.2s' fill='freeze'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated progress ring of [Delivery Risk %] for KPI cards."
+ },
+ {
+  "name": "SVG Ring Repeat Customer",
+  "expression": "VAR v = [Repeat Customer %]\nVAR pct = MAX ( 0, MIN ( 1, v ) )\nVAR circ = 2 * PI () * 27\nVAR dash = FORMAT ( circ * pct, \"0.00\" )\nVAR cs = FORMAT ( circ, \"0.00\" )\nVAR sheenEnd = FORMAT ( 5 - circ * pct, \"0.00\" )\nVAR col = \"%232563B8\"\nRETURN\n    IF (\n        NOT ISBLANK ( v ),\n        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76' width='76' height='76'>\"\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='%23E8EDF4' stroke-width='10'/>\"\n            // the value arc is static, so any captured frame shows the true value\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='\" & col & \"' stroke-width='10' stroke-linecap='round' transform='rotate(-90 38 38)' stroke-dasharray='\" & dash & \" \" & cs & \"'/>\"\n            // one-off sheen runs along the arc from start to value; invisible before and after\n            & \"<circle cx='38' cy='38' r='27' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' transform='rotate(-90 38 38)' stroke-dasharray='5 \" & cs & \"' stroke-dashoffset='0' opacity='0'>\"\n            & \"<animate attributeName='stroke-dashoffset' from='0' to='\" & sheenEnd & \"' begin='0.35s' dur='1.2s' fill='freeze' calcMode='spline' keyTimes='0;1' keySplines='0.4 0 0.2 1'/>\"\n            & \"<animate attributeName='opacity' values='0;0.55;0.55;0' keyTimes='0;0.2;0.8;1' begin='0.35s' dur='1.2s' fill='freeze'/></circle></svg>\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": "ImageUrl",
+  "description": "Animated progress ring of [Repeat Customer %] for KPI cards."
+ },
+ {
+  "name": "CF Risk Mode",
+  "expression": "VAR cur = [Delivery Risk %]\nVAR topv = MAXX ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ), [Delivery Risk %] )\nRETURN IF ( NOT ISBLANK ( cur ) && cur = topv, \"#C8553D\", \"#E5B3A6\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Bar colour: the highest Shipping Mode keeps the series colour, the rest are tinted (dynamic with filters)."
+ },
+ {
+  "name": "CF Risk Region",
+  "expression": "VAR cur = [Delivery Risk %]\nVAR topv = MAXX ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Order Region] ), [Delivery Risk %] )\nRETURN IF ( NOT ISBLANK ( cur ) && cur = topv, \"#C8553D\", \"#E5B3A6\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Bar colour: the highest Order Region keeps the series colour, the rest are tinted (dynamic with filters)."
+ },
+ {
+  "name": "CF Sales Mode",
+  "expression": "VAR cur = [Total Sales]\nVAR topv = MAXX ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ), [Total Sales] )\nRETURN IF ( NOT ISBLANK ( cur ) && cur = topv, \"#2563B8\", \"#A9C1E8\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Bar colour: the highest Shipping Mode keeps the series colour, the rest are tinted (dynamic with filters)."
+ },
+ {
+  "name": "CF Sales Segment",
+  "expression": "VAR cur = [Total Sales]\nVAR topv = MAXX ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Customer Segment] ), [Total Sales] )\nRETURN IF ( NOT ISBLANK ( cur ) && cur = topv, \"#2563B8\", \"#A9C1E8\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Bar colour: the highest Customer Segment keeps the series colour, the rest are tinted (dynamic with filters)."
+ },
+ {
+  "name": "CF Sales Market",
+  "expression": "VAR cur = [Total Sales]\nVAR topv = MAXX ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Market] ), [Total Sales] )\nRETURN IF ( NOT ISBLANK ( cur ) && cur = topv, \"#2563B8\", \"#A9C1E8\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Bar colour: the highest Market keeps the series colour, the rest are tinted (dynamic with filters)."
+ },
+ {
+  "name": "ST Risk Mode",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ), \"@v\", [Delivery Risk %] ), NOT ISBLANK ( [@v] ) )\nVAR hi = TOPN ( 1, t, [@v], DESC )\nVAR lo = TOPN ( 1, t, [@v], ASC )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        \"Highest \" & MAXX ( hi, 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ) & \" \" & FORMAT ( MAXX ( hi, [@v] ), \"0.0%\" ) & \"  \" & UNICHAR ( 183 ) & \"  \"\n            & \"Lowest \" & MAXX ( lo, 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ) & \" \" & FORMAT ( MAXX ( lo, [@v] ), \"0.0%\" ),\n        \"Share of order-item records flagged late-delivery risk\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle naming the highest and lowest Shipping Mode."
+ },
+ {
+  "name": "ST Sales Mode",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ), \"@v\", [Total Sales] ), NOT ISBLANK ( [@v] ) )\nVAR hi = TOPN ( 1, t, [@v], DESC )\nVAR topv = MAXX ( hi, [@v] )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        MAXX ( hi, 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ) & \" leads with \" & FORMAT ( topv / 1000000, \"$0.00\" ) & \"M (\" & FORMAT ( DIVIDE ( topv, SUMX ( t, [@v] ) ), \"0%\" ) & \" of sales)\" & \"  \" & UNICHAR ( 183 ) & \"  \" & \"hover for sales per record\",\n        \"Total sales (USD) by shipping mode\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle naming the Shipping Mode with the highest sales and its share."
+ },
+ {
+  "name": "ST Sales Segment",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Customer Segment] ), \"@v\", [Total Sales] ), NOT ISBLANK ( [@v] ) )\nVAR hi = TOPN ( 1, t, [@v], DESC )\nVAR topv = MAXX ( hi, [@v] )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        MAXX ( hi, 'DataCoSupplyChainDataset_cleaned'[Customer Segment] ) & \" leads with \" & FORMAT ( topv / 1000000, \"$0.00\" ) & \"M (\" & FORMAT ( DIVIDE ( topv, SUMX ( t, [@v] ) ), \"0%\" ) & \" of sales)\" & \"  \" & UNICHAR ( 183 ) & \"  \" & \"hover for sales per record\",\n        \"Total sales (USD) by customer segment\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle naming the Customer Segment with the highest sales and its share."
+ },
+ {
+  "name": "ST Sales Market",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Market] ), \"@v\", [Total Sales] ), NOT ISBLANK ( [@v] ) )\nVAR hi = TOPN ( 1, t, [@v], DESC )\nVAR topv = MAXX ( hi, [@v] )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        MAXX ( hi, 'DataCoSupplyChainDataset_cleaned'[Market] ) & \" leads with \" & FORMAT ( topv / 1000000, \"$0.00\" ) & \"M (\" & FORMAT ( DIVIDE ( topv, SUMX ( t, [@v] ) ), \"0%\" ) & \" of sales)\" & \"  \" & UNICHAR ( 183 ) & \"  \" & \"hover for sales per record\",\n        \"Total sales (USD) by market\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle naming the Market with the highest sales and its share."
+ },
+ {
+  "name": "ST Risk Region",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Order Region] ), \"@r\", [Delivery Risk %], \"@n\", [Late Risk Records] ), NOT ISBLANK ( [@r] ) )\nVAR hr = TOPN ( 1, t, [@r], DESC )\nVAR hn = TOPN ( 1, t, [@n], DESC )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        \"Highest rate \" & MAXX ( hr, 'DataCoSupplyChainDataset_cleaned'[Order Region] ) & \" \" & FORMAT ( MAXX ( hr, [@r] ), \"0.0%\" ) & \"  \" & UNICHAR ( 183 ) & \"  \"\n            & \"Most at-risk records \" & MAXX ( hn, 'DataCoSupplyChainDataset_cleaned'[Order Region] ) & \" \" & FORMAT ( MAXX ( hn, [@n] ), \"#,0\" ),\n        \"Delivery Risk % by order region\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle: highest-rate region and the region with most at-risk records."
+ },
+ {
+  "name": "ST Risk Trend",
+  "expression": "VAR m = FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'DataCoSupplyChainDataset_cleaned', 'DataCoSupplyChainDataset_cleaned'[Order_Year], 'DataCoSupplyChainDataset_cleaned'[Order_Month] ), \"@r\", [Delivery Risk %] ), NOT ISBLANK ( [@r] ) )\nRETURN\n    IF (\n        COUNTROWS ( m ) > 1,\n        \"Monthly range \" & FORMAT ( MINX ( m, [@r] ), \"0.0%\" ) & \" to \" & FORMAT ( MAXX ( m, [@r] ), \"0.0%\" ) & \"  \" & UNICHAR ( 183 ) & \"  \" & \"fewer records per month from Oct 2017\",\n        \"Delivery Risk % by order month\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle with the monthly range of Delivery Risk %."
+ },
+ {
+  "name": "ST Discount",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate] ), \"@p\", [Average Profit per Record] ), NOT ISBLANK ( [@p] ) )\nVAR lo = TOPN ( 1, t, 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate], ASC )\nVAR hi = TOPN ( 1, t, 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate], DESC )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 1,\n        FORMAT ( MAXX ( lo, [@p] ), \"$0.00\" ) & \" per record at \" & FORMAT ( MAXX ( lo, 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate] ), \"0%\" ) & \" discount vs \"\n            & FORMAT ( MAXX ( hi, [@p] ), \"$0.00\" ) & \" at \" & FORMAT ( MAXX ( hi, 'DataCoSupplyChainDataset_cleaned'[Order Item Discount Rate] ), \"0%\" ) & \"  \" & UNICHAR ( 183 ) & \"  \" & \"descriptive, not causal\",\n        \"Average profit per record by item discount rate\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle comparing profit per record at the lowest and highest discount rates."
+ },
+ {
+  "name": "ST Customer Type",
+  "expression": "VAR rs = DIVIDE ( CALCULATE ( [Total Sales], 'DataCoSupplyChainDataset_cleaned'[Customer Type] = \"Repeat Customer\" ), [Total Sales] )\nRETURN\n    IF (\n        NOT ISBLANK ( [Unique Customers] ),\n        \"Repeat customers are \" & FORMAT ( [Repeat Customer %], \"0.0%\" ) & \" of customers and \" & FORMAT ( rs, \"0.0%\" ) & \" of sales\",\n        \"Total sales (USD) by customer type\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle: repeat customers' share of customers and of sales."
+ },
+ {
+  "name": "ST Customer Dist",
+  "expression": "VAR t = FILTER ( ADDCOLUMNS ( ALLSELECTED ( 'DataCoSupplyChainDataset_cleaned'[Customer Segment] ), \"@p\", [Repeat Customer %] ), NOT ISBLANK ( [@p] ) )\nRETURN\n    IF (\n        COUNTROWS ( t ) > 0,\n        \"Repeat share \" & CONCATENATEX ( t, 'DataCoSupplyChainDataset_cleaned'[Customer Segment] & \" \" & FORMAT ( [@p], \"0.0%\" ), \"  \" & UNICHAR ( 183 ) & \"  \", 'DataCoSupplyChainDataset_cleaned'[Customer Segment], ASC ),\n        \"Unique customers by segment and type\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle listing the repeat-customer share by segment."
+ },
+ {
+  "name": "ST Delivery Status",
+  "expression": "VAR late = DIVIDE ( CALCULATE ( [Total Records], 'DataCoSupplyChainDataset_cleaned'[Delivery Status] = \"Late delivery\" ), [Total Records] )\nRETURN\n    IF (\n        NOT ISBLANK ( [Total Records] ),\n        \"Late delivery \" & FORMAT ( late, \"0.0%\" ) & \" of records\" & \"  \" & UNICHAR ( 183 ) & \"  \" & \"canceled records carry a zero risk flag\",\n        \"Share of item records by delivery status\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Dynamic subtitle: share of records that are late deliveries."
+ },
+ {
+  "name": "TT Context",
+  "expression": "VAR d1 = MIN ( 'DataCoSupplyChainDataset_cleaned'[order date (DateOrders)] )\nVAR d2 = MAX ( 'DataCoSupplyChainDataset_cleaned'[order date (DateOrders)] )\nVAR monthLabel = IF ( NOT ISBLANK ( d1 ) && DATEDIFF ( d1, d2, DAY ) <= 31 && MONTH ( d1 ) = MONTH ( d2 ), FORMAT ( d1, \"mmm yyyy\" ) )\nVAR parts =\n    FILTER (\n        {\n            ( 1, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Shipping Mode] ) ),\n            ( 2, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Market] ) ),\n            ( 3, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Order Region] ) ),\n            ( 4, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Customer Segment] ) ),\n            ( 5, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Customer Type] ) ),\n            ( 6, SELECTEDVALUE ( 'DataCoSupplyChainDataset_cleaned'[Delivery Status] ) ),\n            ( 7, monthLabel )\n        },\n        NOT ISBLANK ( [Value2] )\n    )\nRETURN COALESCE ( CONCATENATEX ( parts, [Value2], \"  \" & UNICHAR ( 183 ) & \"  \", [Value1], ASC ), \"All records\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Tooltip heading: the filters behind the hovered data point."
+ },
+ {
+  "name": "TT Risk vs All",
+  "expression": "VAR cur = [Delivery Risk %]\nVAR allr = CALCULATE ( [Delivery Risk %], REMOVEFILTERS () )\nRETURN\n    IF (\n        ISBLANK ( cur ),\n        BLANK (),\n        FORMAT ( ( cur - allr ) * 100, \"+0.0;-0.0;0.0\" ) & \" pts vs all records (\" & FORMAT ( allr, \"0.0%\" ) & \")\"\n    )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Tooltip: Delivery Risk % difference versus the full dataset, in percentage points."
+ },
+ {
+  "name": "TT Sales Share",
+  "expression": "VAR s = DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], REMOVEFILTERS () ) )\nRETURN IF ( ISBLANK ( s ), BLANK (), FORMAT ( s, \"0.0%\" ) & \" of all sales\" )",
+  "folder": "9. Design helpers",
+  "hidden": true,
+  "dataCategory": null,
+  "description": "Tooltip: share of total sales represented by the hovered data point."
+ }
+]

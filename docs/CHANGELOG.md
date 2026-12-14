@@ -2,6 +2,35 @@
 
 This log records the state of the original `supply chain.pbix` as inspected, what was missing or inconsistent with the project brief, and how each item was resolved. The original file was never modified. A byte-identical copy is kept in `backup/` (SHA-256 `505D33B5…E295459`).
 
+## v2 premium redesign (11 Dec 2026)
+
+Full write-up, verification and platform limits: [`PREMIUM_REDESIGN.md`](PREMIUM_REDESIGN.md).
+
+**Backups.** Before anything changed, the v1 report was copied byte-for-byte to `backup/Final_v1_before_premium_redesign.pbix` (SHA-256 `EEC3EE30…92E2F123`). The v1 PDF is in `backup/Dashboard_v1_before_premium_redesign.pdf`.
+
+**Model.** Added 43 hidden helper measures (display folder `9. Design helpers`) through the Tabular Object Model:
+- sparkline, ring, icon, header, hero and leader-line SVGs
+- conditional-format colours
+- insight subtitles
+- tooltip texts
+
+The business measures, calculated column, relationships, Power Query and CSV are unchanged.
+
+**Report** (rebuilt by [`build/build_report_v2.py`](../build/build_report_v2.py) from the v1 definition; every chart kept its fields, sort and filters):
+- **Header:** animated SVG header with pill page navigation on every page.
+- **Executive Overview:** a truck hero with six KPI callouts, icons and leader lines, Shipping Mode pills with *Clear*, a live insight card, and a *Key findings* sheet (two bookmarks).
+- **Detail pages:** a filter bar with pill slicers, dropdowns and *Clear filters*. The Market, Shipping Mode and Customer Segment list slicers became button slicers under the same visual names and sync groups. The v1 file was saved with no slicer selections, so no selection state needed carrying over.
+- **KPI cards:** icons, plus a monthly sparkline or a progress ring.
+- **Charts:** measure-driven emphasis on the leading category, DAX insight subtitles, and a shared report-page tooltip *Details* on every category chart.
+- **Executive Overview sync:** it now has a synced Shipping Mode slicer (deliberate change from v1).
+
+**Motion.** Data marks are static; the glow, sheen, pulses, radar and header packet animate on top. Draw-on reveals from the first build were removed after a PDF export captured them mid-animation.
+
+**QA.**
+- Seven builds were reviewed in Power BI Desktop and every issue found was fixed.
+- All 11 metrics were re-validated on the saved file, and all 58 measures evaluate without error.
+- The PDF export was checked page by page.
+
 ## Inspection findings
 
 | Area | Brief said | Actual state found | Resolution |

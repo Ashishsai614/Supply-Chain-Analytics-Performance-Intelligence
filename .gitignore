@@ -7,6 +7,10 @@ build/input/
 
 # Python caches
 __pycache__/
+*.py[cod]
 
-# macOS
+# OS / editor metadata
 .DS_Store
+Thumbs.db
+.env
+
